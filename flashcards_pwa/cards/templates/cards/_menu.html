@@ -1,0 +1,12 @@
+<details class="menu">
+  <summary aria-label="Options for {{ name }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary>
+  <div class="menu-pop">
+    <form method="post" action="{{ rename_url }}">{% csrf_token %}
+      <input name="name" value="{{ name }}" required maxlength="120" aria-label="New name">
+      <button class="btn">Rename</button>
+    </form>
+    <form method="post" action="{{ delete_url }}" data-confirm="{{ confirm }}">{% csrf_token %}
+      <button class="danger">{{ delete_label }}</button>
+    </form>
+  </div>
+</details>

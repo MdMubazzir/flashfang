@@ -1,0 +1,48 @@
+{% extends "cards/base.html" %}
+{% block title %}{{ subject.name }}{% endblock %}
+{% block header %}
+<header class="topbar">
+  <a class="back" href="{% url 'notebook' subject.notebook_id %}" aria-label="Back to {{ subject.notebook.name }}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>{{ subject.name }}</h1>
+</header>
+{% endblock %}
+{% block content %}
+<p class="crumbs">{{ subject.notebook.name }}</p>
+<a class="btn btn-primary btn-block" href="{% url 'revise' %}?subject={{ subject.pk }}">Revise this subject</a>
+
+<div class="cards">
+{% for c in cards %}
+  <details class="citem">
+    <summary>
+      <span class="q">{{ c.front }}</span>
+      <span class="tag">{% if c.is_new %}New{% elif c.due <= today %}Due{% else %}{{ c.due|date:"j M" }}{% endif %}</span>
+    </summary>
+    <div class="body">
+      <p class="ans">{{ c.back }}</p>
+      <details class="edit"><summary>Edit card</summary>
+        <form method="post" action="{% url 'card_action' c.pk 'edit' %}">{% csrf_token %}
+          <textarea name="front" required aria-label="Question">{{ c.front }}</textarea>
+          <textarea name="back" required aria-label="Answer">{{ c.back }}</textarea>
+          <button class="btn">Save card</button>
+        </form>
+      </details>
+      <div class="pair">
+        <form method="post" action="{% url 'card_action' c.pk 'reset' %}" data-confirm="Reset this card’s progress?">{% csrf_token %}<button class="btn btn-quiet">Reset progress</button></form>
+        <form method="post" action="{% url 'card_action' c.pk 'delete' %}" data-confirm="Delete this card?">{% csrf_token %}<button class="danger">Delete</button></form>
+      </div>
+    </div>
+  </details>
+{% empty %}
+  <p class="empty">No cards here yet. Send them from your laptop or add one below.</p>
+{% endfor %}
+</div>
+
+<details class="panel add-card">
+  <summary>Add a card by hand</summary>
+  <form method="post">{% csrf_token %}
+    <textarea name="front" placeholder="Question" required></textarea>
+    <textarea name="back" placeholder="Answer" required></textarea>
+    <button class="btn">Add card</button>
+  </form>
+</details>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "cards/base.html" %}
+{% block header %}
+<header class="topbar">
+  <h1>Notebooks</h1>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-btn">Sign out</button></form>
+</header>
+{% endblock %}
+{% block content %}
+<section class="today">
+  <p class="today-num">{{ stats.today }}</p>
+  <p class="today-text">card{{ stats.today|pluralize }} to revise today<br>
+    <span class="muted">{{ stats.due }} due, {{ stats.new }} new, {{ stats.reviewed }} swiped so far</span></p>
+  <a class="btn btn-primary" href="{% url 'revise' %}"{% if not stats.today %} aria-disabled="true"{% endif %}>Start revising</a>
+</section>
+
+<ul class="list">
+{% for nb in notebooks %}
+  <li class="row">
+    <a class="row-main" href="{% url 'notebook' nb.pk %}">
+      <span class="row-title">{{ nb.name }}</span>
+      <span class="row-meta">{{ nb.total }} card{{ nb.total|pluralize }}{% if nb.due %}, <mark>{{ nb.due }} due</mark>{% endif %}{% if nb.new %}, {{ nb.new }} new{% endif %}</span>
+    </a>
+    {% url 'notebook_action' nb.pk 'rename' as r_url %}{% url 'notebook_action' nb.pk 'delete' as d_url %}
+    {% include "cards/_menu.html" with name=nb.name rename_url=r_url delete_url=d_url delete_label="Delete notebook" confirm="Delete this notebook with all its subjects and cards?" %}
+  </li>
+{% empty %}
+  <li class="empty">No notebooks yet. Add one below, or send cards from your laptop and they’ll appear here.</li>
+{% endfor %}
+</ul>
+
+<form method="post" class="add">{% csrf_token %}
+  <input name="name" placeholder="New notebook" required maxlength="120" aria-label="New notebook name">
+  <button class="btn">Add</button>
+</form>
+{% endblock %}

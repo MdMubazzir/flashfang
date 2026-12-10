@@ -1,0 +1,41 @@
+{% extends "cards/base.html" %}
+{% block title %}Send cards{% endblock %}
+{% block header %}<header class="topbar"><h1>Send cards</h1></header>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>From your laptop’s terminal</h2>
+  <p class="muted">Run the included <code>push_cards.py</code> script. Notebooks and subjects are created automatically.</p>
+<pre>export FLASHCARDS_URL="{{ base_url }}"
+export FLASHCARDS_TOKEN="your-token"
+python push_cards.py my_cards.json</pre>
+  <details><summary>Show API token</summary>
+    {% if token %}<pre class="token">{{ token }}</pre>{% else %}<p class="error-text">No token set. Add FLASHCARDS_API_TOKEN to your server’s environment.</p>{% endif %}
+  </details>
+</section>
+
+<section class="panel">
+  <h2>Or upload a file</h2>
+  <p class="muted">A .json file in the push format, or a .csv with columns notebook, subject, front, back.</p>
+  <form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}
+    <input type="file" name="file" accept=".json,.csv" required>
+    <button class="btn btn-primary">Import cards</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>JSON format</h2>
+<pre>{
+  "decks": [
+    {
+      "notebook": "GATE CSE",
+      "subject": "Operating Systems",
+      "cards": [
+        {"front": "What is thrashing?",
+         "back": "Excessive paging that ..."}
+      ]
+    }
+  ]
+}</pre>
+  <p class="muted">Sending a card again with the same question updates its answer instead of duplicating it.</p>
+</section>
+{% endblock %}
