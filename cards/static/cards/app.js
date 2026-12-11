@@ -9,8 +9,13 @@
   });
 
   document.addEventListener('submit', (e) => {
-    const msg = e.target.dataset && e.target.dataset.confirm;
-    if (msg && !confirm(msg)) e.preventDefault();
+    const form = e.target;
+    const msg = form.dataset && form.dataset.confirm;
+    if (msg && !confirm(msg)) { e.preventDefault(); return; }
+    // Block double taps while a slow (sleeping) server is still answering
+    if (form.dataset.sent) { e.preventDefault(); return; }
+    form.dataset.sent = '1';
+    setTimeout(() => form.querySelectorAll('button').forEach((b) => { b.disabled = true; }), 0);
   });
 
   // Close an open ⋮ menu when tapping elsewhere

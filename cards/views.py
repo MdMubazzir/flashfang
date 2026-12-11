@@ -117,10 +117,15 @@ def subject_detail(request, pk):
 @login_required
 @require_POST
 def notebook_action(request, pk, action):
-    notebook = get_object_or_404(Notebook, pk=pk)
+    notebook = Notebook.objects.filter(pk=pk).first()
+    if notebook is None:  # already deleted (e.g. a double tap) - don't show an error page
+        messages.info(request, "That notebook was already deleted.")
+        return redirect("library")
     if action == "delete":
-        notebook.delete()
-        messages.success(request, f"Deleted notebook “{notebook.name}”.")
+        name = notebook.name
+        with transaction.atomic():
+            notebook.delete()
+        messages.success(request, f"Deleted notebook “{name}”.")
     elif action == "rename":
         _save_name(request, notebook, "notebook")
     return redirect("library")
@@ -129,19 +134,29 @@ def notebook_action(request, pk, action):
 @login_required
 @require_POST
 def subject_action(request, pk, action):
-    subject = get_object_or_404(Subject, pk=pk)
+    subject = Subject.objects.filter(pk=pk).first()
+    if subject is None:
+        messages.info(request, "That subject was already deleted.")
+        return redirect("library")
+    notebook_id = subject.notebook_id
     if action == "delete":
-        subject.delete()
-        messages.success(request, f"Deleted subject “{subject.name}”.")
+        name = subject.name
+        with transaction.atomic():
+            subject.delete()
+        messages.success(request, f"Deleted subject “{name}”.")
     elif action == "rename":
         _save_name(request, subject, "subject")
-    return redirect("notebook", pk=subject.notebook_id)
+    return redirect("notebook", pk=notebook_id)
 
 
 @login_required
 @require_POST
 def card_action(request, pk, action):
-    card = get_object_or_404(Flashcard, pk=pk)
+    card = Flashcard.objects.filter(pk=pk).first()
+    if card is None:
+        messages.info(request, "That card was already deleted.")
+        return redirect("library")
+    subject_id = card.subject_id
     if action == "delete":
         card.delete()
         messages.success(request, "Card deleted.")
@@ -157,7 +172,7 @@ def card_action(request, pk, action):
         card.due = card.first_reviewed = card.last_reviewed = None
         card.save()
         messages.success(request, "Progress reset. The card is new again.")
-    return redirect("subject", pk=card.subject_id)
+    return redirect("subject", pk=subject_id)
 
 
 @login_required

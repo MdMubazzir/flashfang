@@ -8,7 +8,6 @@
   const actions = document.querySelector('.rv-actions');
   const queueUrl = '/api/queue/' + location.search;
   const CACHE_KEY = 'fc-queue:' + location.search;
-  const REINSERT_GAP = 4;           // a forgotten card comes back after this many cards
 
   let total = 0, graded = 0, known = 0, again = 0, current = null;
 
@@ -45,7 +44,7 @@
   }
 
   // ---------- Building slides ----------
-  function makeSlide(card, isRepeat) {
+  function makeSlide(card) {
     const slide = document.createElement('section');
     slide.className = 'slide';
     slide.innerHTML =
@@ -59,7 +58,7 @@
         '<div class="stamp stamp-know">KNOW</div><div class="stamp stamp-again">AGAIN</div>' +
       '</div>';
     slide.querySelectorAll('.path').forEach((el) => { el.textContent = card.notebook + ' / ' + card.subject; });
-    slide.querySelector('.new').textContent = isRepeat ? 'Again' : (card.new ? 'New' : '');
+    slide.querySelector('.new').textContent = card.new ? 'New' : '';
     slide.querySelector('.front .text span').textContent = card.front;
     slide.querySelector('.back .text span').textContent = card.back;
     slide._card = card;
@@ -135,7 +134,7 @@
   function grade(slide, isKnown) {
     if (!slide || slide.classList.contains('done') || slide.classList.contains('end')) return;
     slide.classList.add('done', isKnown ? 'known' : 'again');
-    slide.dataset.result = isKnown ? 'Marked as known' : 'Coming back in a few cards';
+    slide.dataset.result = isKnown ? 'Marked as known' : 'Moved to tomorrow’s pile';
 
     const card = slide.querySelector('.card');
     const off = (isKnown ? 1 : -1) * window.innerWidth * 1.4;
@@ -151,19 +150,25 @@
     FC.queueReview({ client_id: uid(), card_id: c.id, known: isKnown, at: new Date().toISOString() });
     dropFromCache(c.id);
     graded++;
-    if (isKnown) known++; else { again++; reinsert(slide, c); }
+    if (isKnown) known++; else again++;   // the server schedules forgotten cards for tomorrow
     updateProgress();
     setTimeout(() => goNext(slide), 280);
   }
 
-  function reinsert(afterSlide, card) {
-    total++;
-    let anchor = afterSlide, steps = 0;
-    while (anchor.nextElementSibling && !anchor.nextElementSibling.classList.contains('end') && steps < REINSERT_GAP) {
-      anchor = anchor.nextElementSibling;
-      if (!anchor.classList.contains('done')) steps++;
-    }
-    anchor.after(makeSlide(card, true));
+  // Shrink long text so the whole card fits without an inner scroll area
+  // (an inner scroller would steal the swipe gesture on Android)
+  function fitText(slide) {
+    slide.querySelectorAll('.face .text').forEach((box) => {
+      const span = box.firstElementChild;
+      const isBack = !!box.closest('.back');
+      let size = parseFloat(getComputedStyle(span).fontSize);
+      let guard = 0;
+      while (box.scrollHeight > box.clientHeight + 1 && size > 12 && guard++ < 40) {
+        size -= 1;
+        span.style.fontSize = size + 'px';
+        if (isBack && size < 17) span.style.lineHeight = Math.round(size * 1.6) + 'px';
+      }
+    });
   }
 
   function goNext(fromSlide) {
@@ -197,7 +202,7 @@
       p.textContent = 'You scrolled past these without swiping. Swipe them now so they get scheduled.';
     } else {
       h.textContent = 'Done for today';
-      p.innerHTML = '<span class="score"><span class="k">' + known + '</span> known, <span class="a">' + again + '</span> to practise</span>';
+      p.innerHTML = '<span class="score"><span class="k">' + known + '</span> known, <span class="a">' + again + '</span> moved to tomorrow</span>';
     }
     endBox.append(h, p);
     if (left.length) {
@@ -255,7 +260,8 @@
     labelEl.textContent = data.label;
     document.getElementById('rv-offline').hidden = !data.offline;
     total = data.cards.length;
-    data.cards.forEach((c) => deck.appendChild(makeSlide(c, false)));
+    data.cards.forEach((c) => deck.appendChild(makeSlide(c)));
+    deck.querySelectorAll('.slide:not(.end)').forEach(fitText);
     deck.appendChild(endSlide);
     observer.observe(endSlide);
     updateProgress();

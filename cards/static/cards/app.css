@@ -162,7 +162,8 @@ body.revise { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
 .face .crumb { height: 64px; display: flex; align-items: center; padding: 0 20px; font-size: 13px; color: #6b7290;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .face .crumb .new { margin-left: auto; padding-left: 10px; color: var(--margin-red); font-weight: 600; }
-.face .text { flex: 1; overflow-y: auto; display: flex; flex-direction: column; padding: 14px 22px; overscroll-behavior: contain; }
+.face .text { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 14px 22px; }
+.card, .card * { touch-action: pan-y; }
 .face .text > span { margin: auto 0; white-space: pre-wrap; overflow-wrap: anywhere;
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif; }
 .face.front .text > span { text-align: center; font-size: clamp(21px, 5.6vw, 28px); line-height: 1.4; }
