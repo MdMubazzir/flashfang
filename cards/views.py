@@ -1,11 +1,13 @@
 import hmac
 import json
+from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
+from django.db.models.functions import TruncDate
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
@@ -41,6 +43,43 @@ def _save_name(request, obj, label):
         messages.error(request, f"A {label} called “{name}” already exists here.")
 
 
+# ---------------- Streaks ----------------
+
+MASTERED_DAYS = 21  # a card whose interval reaches 3 weeks counts as mastered
+
+
+def _active_days():
+    """Every local (IST) date on which at least one card was swiped."""
+    return set(
+        ReviewLog.objects.order_by()
+        .annotate(d=TruncDate("reviewed_at"))
+        .values_list("d", flat=True)
+        .distinct()
+    )
+
+
+def streak_info(today=None):
+    today = today or timezone.localdate()
+    days = _active_days()
+    done_today = today in days
+
+    # The streak stays alive through today even before you revise;
+    # it only breaks once a whole day passes with no swipes.
+    current, d = 0, (today if done_today else today - timedelta(days=1))
+    while d in days:
+        current += 1
+        d -= timedelta(days=1)
+
+    longest = run = 0
+    prev = None
+    for day in sorted(days):
+        run = run + 1 if prev and (day - prev).days == 1 else 1
+        longest = max(longest, run)
+        prev = day
+
+    return {"current": current, "longest": longest, "done_today": done_today, "days": days}
+
+
 # ---------------- Pages ----------------
 
 @login_required
@@ -70,6 +109,7 @@ def library(request):
     return render(request, "cards/library.html", {
         "notebooks": Notebook.objects.annotate(**_counts("subjects__cards", today)),
         "stats": stats,
+        "streak": streak_info(today),
         "nav": "library",
     })
 
@@ -173,6 +213,78 @@ def card_action(request, pk, action):
         card.save()
         messages.success(request, "Progress reset. The card is new again.")
     return redirect("subject", pk=subject_id)
+
+
+@login_required
+def streaks(request):
+    today = timezone.localdate()
+    info = streak_info(today)
+    days = info["days"]
+
+    # This week, Monday to Sunday (like Duolingo's week row)
+    monday = today - timedelta(days=today.weekday())
+    week = []
+    for i in range(7):
+        d = monday + timedelta(days=i)
+        week.append({"label": d.strftime("%a")[:2], "active": d in days, "today": d == today, "future": d > today})
+
+    # Activity heatmap for the last 12 weeks
+    start = monday - timedelta(weeks=11)
+    counts = dict(
+        ReviewLog.objects.filter(reviewed_at__date__gte=start).order_by()
+        .annotate(d=TruncDate("reviewed_at")).values("d")
+        .annotate(n=Count("id")).values_list("d", "n")
+    )
+    heatmap = []
+    for w in range(12):
+        col = []
+        for i in range(7):
+            d = start + timedelta(days=w * 7 + i)
+            n = counts.get(d, 0)
+            level = 0 if n == 0 else 1 if n < 5 else 2 if n < 15 else 3 if n < 30 else 4
+            col.append({"date": d, "n": n, "level": level, "future": d > today})
+        heatmap.append(col)
+
+    # Stats
+    logs = ReviewLog.objects.all()
+    month_start = today - timedelta(days=29)
+    recent = logs.filter(reviewed_at__date__gte=month_start)
+    recent_n = recent.count()
+    accuracy = round(100 * recent.filter(known=True).count() / recent_n) if recent_n else None
+
+    cards = Flashcard.objects.all()
+    total_cards = cards.count()
+    states = [
+        {"key": "mastered", "label": "Mastered", "n": cards.filter(interval__gte=MASTERED_DAYS).count()},
+        {"key": "learning", "label": "Learning", "n": cards.filter(due__isnull=False, interval__lt=MASTERED_DAYS).count()},
+        {"key": "new", "label": "New", "n": cards.filter(due__isnull=True).count()},
+    ]
+    for st in states:
+        st["pct"] = round(100 * st["n"] / total_cards, 1) if total_cards else 0
+
+    if info["done_today"]:
+        status = f"You’ve revised today. Come back tomorrow to make it {info['current'] + 1}."
+    elif info["current"]:
+        status = f"Swipe at least one card today to keep your {info['current']}-day streak."
+    else:
+        status = "Swipe one card today to start a new streak."
+
+    return render(request, "cards/streaks.html", {
+        "info": info,
+        "status": status,
+        "week": week,
+        "heatmap": heatmap,
+        "stats": {
+            "reviews_today": logs.filter(reviewed_at__date=today).count(),
+            "total_reviews": logs.count(),
+            "active_days": len(days),
+            "accuracy": accuracy,
+            "best_day": max(counts.values(), default=0),
+            "mastered": states[0]["n"],
+        },
+        "states": states,
+        "total_cards": total_cards,
+    })
 
 
 @login_required

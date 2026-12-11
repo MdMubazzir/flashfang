@@ -1,6 +1,9 @@
 {% extends "cards/base.html" %}
 {% block header %}
 <header class="topbar">
+  <a class="streak-chip{% if streak.done_today %} on{% endif %}" href="{% url 'streaks' %}" aria-label="{{ streak.current }}-day streak. Open streaks and stats.">
+    <svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame-outer" d="M12.6 1.8c.5 3.1 2.6 4.9 4.3 7.1 1.4 1.8 2.3 3.6 2.3 5.8A7.2 7.2 0 0 1 12 22a7.2 7.2 0 0 1-7.2-7.3c0-2.6 1.2-4.6 2.9-6.2.2 1.9 1.1 3.2 2.3 3.8-.4-3.9.6-7.6 2.6-10.5z"/><path class="flame-inner" d="M12 22a3.6 3.6 0 0 1-3.6-3.7c0-1.8 1.1-3 2.3-4 0 1.1.5 1.9 1.3 2.3.1-1.3.7-2.4 1.6-3.2 1.2 1.3 2 2.7 2 4.6A3.6 3.6 0 0 1 12 22z"/></svg><span>{{ streak.current }}</span>
+  </a>
   <h1>Notebooks</h1>
   <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-btn">Sign out</button></form>
 </header>

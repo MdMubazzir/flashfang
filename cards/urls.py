@@ -10,6 +10,7 @@ urlpatterns = [
     path("subject/<int:pk>/<str:action>/", views.subject_action, name="subject_action"),
     path("card/<int:pk>/<str:action>/", views.card_action, name="card_action"),
     path("revise/", views.revise, name="revise"),
+    path("streaks/", views.streaks, name="streaks"),
     path("upload/", views.upload, name="upload"),
     path("api/queue/", views.api_queue, name="api_queue"),
     path("api/review/", views.api_review, name="api_review"),
