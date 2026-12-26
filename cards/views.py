@@ -19,7 +19,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .importer import import_decks, normalize, parse_csv
 from .models import Flashcard, Notebook, ReviewLog, Subject
-from .scheduler import apply_review, build_queue, serialize
+from .scheduler import apply_review, build_queue, new_cards, serialize
 
 
 def _counts(path, today):
