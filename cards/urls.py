@@ -1,8 +1,10 @@
+from django.http import HttpResponse
 from django.urls import path
 
 from . import views
 
 urlpatterns = [
+    path("health/", lambda request: HttpResponse("flashfang-ok"), name="health"),
     path("", views.library, name="library"),
     path("notebook/<int:pk>/", views.notebook_detail, name="notebook"),
     path("notebook/<int:pk>/<str:action>/", views.notebook_action, name="notebook_action"),
