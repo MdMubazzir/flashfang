@@ -43,6 +43,13 @@ def apply_review(card, known, when=None):
     card.last_reviewed = when
     card.save()
 
+def new_cards(cards):
+    """Cards added today all show; older unreviewed cards are limited per day."""
+    today = timezone.localdate()
+    new = cards.filter(due__isnull=True)
+    used = Flashcard.objects.filter(first_reviewed=today, created_at__date__lt=today).count()
+    left = max(0, settings.NEW_CARDS_PER_DAY - used)
+    return list(new.filter(created_at__date=today)) + list(new.filter(created_at__date__lt=today)[:left])
 
 def build_queue(cards):
     """Today's deck: due cards (most overdue / most forgotten first),
@@ -53,9 +60,7 @@ def build_queue(cards):
     due = list(cards.filter(due__lte=today))
     due.sort(key=lambda c: (-(today - c.due).days, -c.lapses, c.ease))
 
-    introduced = Flashcard.objects.filter(first_reviewed=today).count()
-    remaining = max(0, settings.NEW_CARDS_PER_DAY - introduced)
-    new = list(cards.filter(due__isnull=True)[:remaining])
+    new = new_cards(cards)
 
     queue, ni = [], 0
     for i, card in enumerate(due, 1):

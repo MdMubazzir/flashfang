@@ -95,14 +95,10 @@ def library(request):
         return redirect("library")
 
     today = timezone.localdate()
-    introduced = Flashcard.objects.filter(first_reviewed=today).count()
-    new_left = min(
-        max(0, settings.NEW_CARDS_PER_DAY - introduced),
-        Flashcard.objects.filter(due__isnull=True).count(),
-    )
+    
     stats = {
         "due": Flashcard.objects.filter(due__lte=today).count(),
-        "new": new_left,
+        "new": len(new_cards(Flashcard.objects.all())),
         "reviewed": ReviewLog.objects.filter(reviewed_at__date=today).count(),
     }
     stats["today"] = stats["due"] + stats["new"]
