@@ -1,0 +1,23 @@
+{% extends "cards/base.html" %}
+{% block title %}Notes: {{ subject.name }}{% endblock %}
+{% block header %}
+<header class="topbar">
+  <a class="back" href="{% url 'subject' subject.pk %}" aria-label="Back to {{ subject.name }}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>{{ subject.name }} notes</h1>
+</header>
+{% endblock %}
+{% block content %}
+{% if subject.notes %}
+<div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:20px">{{ subject.notes }}</div>
+<a class="btn btn-primary btn-block" href="{% url 'revise' %}?subject={{ subject.pk }}">Revise this subject</a>
+{% else %}
+<p class="empty">No notes yet. Add them below or upload a notes file with your cards.</p>
+{% endif %}
+<details class="panel">
+  <summary>Edit notes</summary>
+  <form method="post" class="stack">{% csrf_token %}
+    <textarea name="notes" rows="14" aria-label="Notes">{{ subject.notes }}</textarea>
+    <button class="btn">Save notes</button>
+  </form>
+</details>
+{% endblock %}
