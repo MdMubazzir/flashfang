@@ -18,9 +18,12 @@ python push_cards.py my_cards.json</pre>
   <p class="muted">A .json file in the push format, or a .csv with columns notebook, subject, front, back.</p>
   <form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}
     <input type="file" name="file" accept=".json,.csv" required>
+<<<<<<< HEAD
     <label>Notes for this subject (optional, .txt or .md)
       <input type="file" name="notes" accept=".txt,.md">
     </label>
+=======
+>>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
     <button class="btn btn-primary">Import cards</button>
   </form>
 </section>

@@ -1,0 +1,15 @@
+{% extends "cards/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block main %}
+<main class="login-wrap">
+  <form method="post" class="login">{% csrf_token %}
+    <h1>Flashcards</h1>
+    <p class="muted">Sign in once on this phone and you’ll stay signed in.</p>
+    {% if form.errors %}<p class="error-text">That username and password didn’t match.</p>{% endif %}
+    <label>Username<input name="username" autocomplete="username" required autofocus></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <input type="hidden" name="next" value="{{ next|default:'/' }}">
+    <button class="btn btn-primary btn-block">Sign in</button>
+  </form>
+</main>
+{% endblock %}

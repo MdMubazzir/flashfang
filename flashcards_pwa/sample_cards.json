@@ -1,0 +1,21 @@
+{
+  "decks": [
+    {
+      "notebook": "GATE CSE",
+      "subject": "Operating Systems",
+      "cards": [
+        {"front": "What is thrashing?", "back": "When a system spends more time paging than executing, because processes don't have enough frames for their working sets."},
+        {"front": "Four necessary conditions for deadlock?", "back": "Mutual exclusion\nHold and wait\nNo preemption\nCircular wait"},
+        {"front": "What does the TLB cache?", "back": "Recent page-number to frame-number translations, so most address lookups skip the page table."}
+      ]
+    },
+    {
+      "notebook": "GATE CSE",
+      "subject": "DBMS",
+      "cards": [
+        {"front": "What is a candidate key?", "back": "A minimal set of attributes that uniquely identifies every tuple in a relation."},
+        {"front": "BCNF condition", "back": "For every non-trivial FD X → Y, X is a superkey."}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{% extends "cards/base.html" %}
+{% block title %}{{ notebook.name }}{% endblock %}
+{% block header %}
+<header class="topbar">
+  <a class="back" href="{% url 'library' %}" aria-label="Back to notebooks"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>{{ notebook.name }}</h1>
+</header>
+{% endblock %}
+{% block content %}
+<a class="btn btn-primary btn-block" href="{% url 'revise' %}?notebook={{ notebook.pk }}">Revise this notebook</a>
+
+<ul class="list">
+{% for s in subjects %}
+  <li class="row">
+    <a class="row-main" href="{% url 'subject' s.pk %}">
+      <span class="row-title">{{ s.name }}</span>
+      <span class="row-meta">{{ s.total }} card{{ s.total|pluralize }}{% if s.due %}, <mark>{{ s.due }} due</mark>{% endif %}{% if s.new %}, {{ s.new }} new{% endif %}</span>
+    </a>
+    {% url 'subject_action' s.pk 'rename' as r_url %}{% url 'subject_action' s.pk 'delete' as d_url %}
+    {% include "cards/_menu.html" with name=s.name rename_url=r_url delete_url=d_url delete_label="Delete subject" confirm="Delete this subject and all its cards?" %}
+  </li>
+{% empty %}
+  <li class="empty">No subjects in this notebook yet. Add one below.</li>
+{% endfor %}
+</ul>
+
+<form method="post" class="add">{% csrf_token %}
+  <input name="name" placeholder="New subject" required maxlength="120" aria-label="New subject name">
+  <button class="btn">Add</button>
+</form>
+{% endblock %}

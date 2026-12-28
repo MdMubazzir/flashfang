@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141a2e">
+<link rel="manifest" href="{% url 'manifest' %}">
+<link rel="icon" href="{% static 'cards/icons/icon-192.png' %}">
+<link rel="apple-touch-icon" href="{% static 'cards/icons/icon-192.png' %}">
+<title>{% block title %}Flashcards{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'cards/app.css' %}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% block header %}{% endblock %}
+{% if messages %}<div class="toasts">{% for m in messages %}<div class="toast {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% block main %}<main>{% block content %}{% endblock %}</main>{% endblock %}
+{% block nav %}{% if user.is_authenticated %}
+<nav class="bottomnav">
+  <a href="{% url 'library' %}" class="{% if nav == 'library' %}on{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/></svg>Library</a>
+  <a href="{% url 'revise' %}" class="revise-tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 9.5l4 2.5-4 2.5z"/></svg>Revise</a>
+  <a href="{% url 'upload' %}" class="{% if nav == 'upload' %}on{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>Send cards</a>
+</nav>{% endif %}{% endblock %}
+<script src="{% static 'cards/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

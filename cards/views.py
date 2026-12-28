@@ -151,6 +151,7 @@ def subject_detail(request, pk):
 
 
 @login_required
+<<<<<<< HEAD
 def subject_notes(request, pk):
     subject = get_object_or_404(Subject.objects.select_related("notebook"), pk=pk)
     if request.method == "POST":
@@ -162,6 +163,8 @@ def subject_notes(request, pk):
 
 
 @login_required
+=======
+>>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
 @require_POST
 def notebook_action(request, pk, action):
     notebook = Notebook.objects.filter(pk=pk).first()
@@ -306,6 +309,7 @@ def upload(request):
         try:
             text = f.read().decode("utf-8-sig")
             decks = parse_csv(text) if f.name.lower().endswith(".csv") else normalize(json.loads(text))
+<<<<<<< HEAD
             notes = request.FILES.get("notes")
             if notes:
                 if len(decks) != 1:
@@ -313,6 +317,10 @@ def upload(request):
                 decks[0]["notes"] = notes.read().decode("utf-8-sig")
             s = import_decks(decks)
             messages.success(request, f"Imported: {s['created']} new, {s['updated']} updated, {s['skipped']} unchanged, {s['notes']} notes saved.")
+=======
+            s = import_decks(decks)
+            messages.success(request, f"Imported: {s['created']} new, {s['updated']} updated, {s['skipped']} unchanged.")
+>>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
         except (ValueError, UnicodeDecodeError) as e:
             messages.error(request, f"Couldn’t import that file: {e}")
         return redirect("upload")

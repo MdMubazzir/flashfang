@@ -1,0 +1,57 @@
+{% extends "cards/base.html" %}
+{% block title %}Streaks{% endblock %}
+{% block header %}
+<header class="topbar">
+  <a class="back" href="{% url 'library' %}" aria-label="Back to notebooks"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>Streaks</h1>
+</header>
+{% endblock %}
+{% block content %}
+<section class="streak-hero{% if info.done_today %} on{% endif %}">
+  <div class="flame-big"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame-outer" d="M12.6 1.8c.5 3.1 2.6 4.9 4.3 7.1 1.4 1.8 2.3 3.6 2.3 5.8A7.2 7.2 0 0 1 12 22a7.2 7.2 0 0 1-7.2-7.3c0-2.6 1.2-4.6 2.9-6.2.2 1.9 1.1 3.2 2.3 3.8-.4-3.9.6-7.6 2.6-10.5z"/><path class="flame-inner" d="M12 22a3.6 3.6 0 0 1-3.6-3.7c0-1.8 1.1-3 2.3-4 0 1.1.5 1.9 1.3 2.3.1-1.3.7-2.4 1.6-3.2 1.2 1.3 2 2.7 2 4.6A3.6 3.6 0 0 1 12 22z"/></svg></div>
+  <p class="streak-num">{{ info.current }}</p>
+  <p class="streak-label">day streak</p>
+  <p class="streak-status">{{ status }}</p>
+  <div class="week" role="list" aria-label="This week">
+    {% for d in week %}
+    <div class="wd{% if d.active %} active{% endif %}{% if d.today %} is-today{% endif %}{% if d.future %} future{% endif %}" role="listitem" aria-label="{{ d.label }}{% if d.active %}, revised{% endif %}">
+      <span>{{ d.label }}</span>
+      <i>{% if d.active %}<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame-outer" d="M12.6 1.8c.5 3.1 2.6 4.9 4.3 7.1 1.4 1.8 2.3 3.6 2.3 5.8A7.2 7.2 0 0 1 12 22a7.2 7.2 0 0 1-7.2-7.3c0-2.6 1.2-4.6 2.9-6.2.2 1.9 1.1 3.2 2.3 3.8-.4-3.9.6-7.6 2.6-10.5z"/><path class="flame-inner" d="M12 22a3.6 3.6 0 0 1-3.6-3.7c0-1.8 1.1-3 2.3-4 0 1.1.5 1.9 1.3 2.3.1-1.3.7-2.4 1.6-3.2 1.2 1.3 2 2.7 2 4.6A3.6 3.6 0 0 1 12 22z"/></svg>{% endif %}</i>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="stat-grid">
+  <div class="stat"><b>{{ info.longest }}</b><span>Longest streak</span></div>
+  <div class="stat"><b>{{ stats.active_days }}</b><span>Days revised</span></div>
+  <div class="stat"><b>{{ stats.reviews_today }}</b><span>Swipes today</span></div>
+  <div class="stat"><b>{{ stats.total_reviews }}</b><span>Total swipes</span></div>
+  <div class="stat"><b>{% if stats.accuracy is not None %}{{ stats.accuracy }}%{% else %}–{% endif %}</b><span>Known rate, 30 days</span></div>
+  <div class="stat"><b>{{ stats.mastered }}</b><span>Cards mastered</span></div>
+</section>
+
+<section class="panel">
+  <h2>Last 12 weeks</h2>
+  <div class="heatmap-wrap">
+    <div class="heatmap">
+      {% for col in heatmap %}{% for c in col %}<i class="l{{ c.level }}{% if c.future %} future{% endif %}" title="{{ c.date|date:'j M' }}: {{ c.n }} swipe{{ c.n|pluralize }}"></i>{% endfor %}{% endfor %}
+    </div>
+  </div>
+  <div class="heat-legend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
+  <p class="muted small">Best day: {{ stats.best_day }} swipe{{ stats.best_day|pluralize }}</p>
+</section>
+
+<section class="panel">
+  <h2>Your {{ total_cards }} card{{ total_cards|pluralize }}</h2>
+  {% if total_cards %}
+  <div class="state-bar">{% for st in states %}{% if st.n %}<i class="st-{{ st.key }}" style="width: {{ st.pct }}%"></i>{% endif %}{% endfor %}</div>
+  <ul class="state-legend">
+    {% for st in states %}<li><i class="st-{{ st.key }}"></i>{{ st.label }}<b>{{ st.n }}</b></li>{% endfor %}
+  </ul>
+  <p class="muted small">Mastered means the card’s next review is 3 weeks or more away.</p>
+  {% else %}
+  <p class="muted">No cards yet. Send some from your laptop.</p>
+  {% endif %}
+</section>
+{% endblock %}

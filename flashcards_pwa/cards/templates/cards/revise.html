@@ -1,0 +1,22 @@
+{% extends "cards/base.html" %}
+{% load static %}
+{% block title %}Revise{% endblock %}
+{% block bodyclass %}revise{% endblock %}
+{% block main %}
+<div id="revise">
+  <header class="rv-top">
+    <a class="back" href="{% url 'library' %}" aria-label="Back to library"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="rv-label" id="rv-label">Loading…</span>
+    <span class="rv-offline" id="rv-offline" hidden>Offline</span>
+    <span class="rv-count" id="rv-count"></span>
+    <div class="progress"><i id="progress-fill"></i></div>
+  </header>
+  <div id="deck" aria-live="polite"></div>
+  <div class="rv-actions">
+    <button class="rv-btn again" id="btn-again" aria-label="Don’t know"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="rv-btn know" id="btn-know" aria-label="Know"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</div>
+{% endblock %}
+{% block nav %}{% endblock %}
+{% block scripts %}<script src="{% static 'cards/revise.js' %}"></script>{% endblock %}
