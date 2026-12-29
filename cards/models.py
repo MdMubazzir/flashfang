@@ -16,10 +16,7 @@ class Notebook(models.Model):
 class Subject(models.Model):
     notebook = models.ForeignKey(Notebook, on_delete=models.CASCADE, related_name="subjects")
     name = models.CharField(max_length=120)
-<<<<<<< HEAD
     notes = models.TextField(blank=True, default="")
-=======
->>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

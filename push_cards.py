@@ -104,10 +104,7 @@ def main():
     ap.add_argument("file", nargs="?", help=".json, .csv or .md file")
     ap.add_argument("--notebook", help="default notebook name")
     ap.add_argument("--subject", help="default subject name")
-<<<<<<< HEAD
     ap.add_argument("--notes", help="text or markdown file with notes for the subject")
-=======
->>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
     ap.add_argument("--url", default=os.environ.get("FLASHCARDS_URL"))
     ap.add_argument("--token", default=os.environ.get("FLASHCARDS_TOKEN"))
     ap.add_argument("--list", action="store_true", help="list notebooks and subjects on the server")
@@ -132,13 +129,10 @@ def main():
     parser = {".csv": parse_csv, ".md": parse_markdown, ".markdown": parse_markdown, ".txt": parse_markdown}.get(
         path.suffix.lower(), parse_json)
     decks = parser(text, a.notebook, a.subject)
-<<<<<<< HEAD
     if a.notes:
         if len(decks) != 1:
             sys.exit("--notes works only when the card file has one subject.")
         decks[0]["notes"] = Path(a.notes).read_text(encoding="utf-8-sig")
-=======
->>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
     count = sum(len(d.get("cards", [])) for d in decks)
 
     if a.dry_run:
@@ -148,11 +142,7 @@ def main():
 
     print(f"Sending {count} cards in {len(decks)} subject(s)...")
     r = request("POST", base + "/api/import/", a.token, {"decks": decks})
-<<<<<<< HEAD
     print(f"Done: {r['created']} new, {r['updated']} updated, {r['skipped']} unchanged, {r.get('notes', 0)} notes saved.")
-=======
-    print(f"Done: {r['created']} new, {r['updated']} updated, {r['skipped']} unchanged.")
->>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
 
 
 if __name__ == "__main__":

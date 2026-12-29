@@ -9,10 +9,7 @@ urlpatterns = [
     path("notebook/<int:pk>/", views.notebook_detail, name="notebook"),
     path("notebook/<int:pk>/<str:action>/", views.notebook_action, name="notebook_action"),
     path("subject/<int:pk>/", views.subject_detail, name="subject"),
-<<<<<<< HEAD
     path("subject/<int:pk>/notes/", views.subject_notes, name="notes"),
-=======
->>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
     path("subject/<int:pk>/<str:action>/", views.subject_action, name="subject_action"),
     path("card/<int:pk>/<str:action>/", views.card_action, name="card_action"),
     path("revise/", views.revise, name="revise"),

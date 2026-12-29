@@ -8,10 +8,7 @@
 {% endblock %}
 {% block content %}
 <p class="crumbs">{{ subject.notebook.name }}</p>
-<<<<<<< HEAD
 <a class="btn btn-block" href="{% url 'notes' subject.pk %}">Read notes</a>
-=======
->>>>>>> ef76a9edc77000157c2d16fa9ba11a3aaedd2c4c
 <a class="btn btn-primary btn-block" href="{% url 'revise' %}?subject={{ subject.pk }}">Revise this subject</a>
 
 <div class="cards">
